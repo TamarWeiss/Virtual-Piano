@@ -83,7 +83,7 @@ export const MAX_OCTAVE = 6;
 export const MIN_OCTAVE = 1;
 export const e = 0.05;
 export const DEFAULT_DICE_VALUE = 4;
-export const ADSR_DEFAULTS: ADSR = { volume: 0.3, attack: e, decay: 0, sustain: 1, release: e };
+export const ADSR_DEFAULTS: ADSR = { volume: 0.3, attack: 2 * e, decay: 0, sustain: 1, release: 2 * e };
 export const REVERB_DEFAULTS: Omit<ReverbOptions, 'active'> = { volume: 0.5, duration: 2, decay: 2 };
 
 export const toRadians = (angle: number) => angle * (Math.PI / 180);

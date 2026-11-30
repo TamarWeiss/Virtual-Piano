@@ -66,58 +66,56 @@ const Metronome = () => {
   });
 
   return (
-    <div className='flex items-center gap-2'>
-      <div className='module flex flex-col gap-2 p-2 min-h-min'>
-        <div className='flex items-center justify-between gap-2'>
-          <ResetButton onClick={reset} keybinds={Object.keys(KEYBINDS.RESET_METRONOME.keys)} />
-          <span className='label mx-auto'>Metronome</span>
-          <LED state={flashState} className='mr-3' />
+    <div className='module flex flex-col gap-2 p-2 min-h-min'>
+      <div className='flex items-center justify-between gap-2'>
+        <ResetButton onClick={reset} keybinds={Object.keys(KEYBINDS.RESET_METRONOME.keys)} />
+        <span className='label mx-auto'>Metronome</span>
+        <LED state={flashState} className='mr-3' />
+      </div>
+
+      <div className='flex flex-1 items-stretch gap-2'>
+        <div className='display flex items-center py-0.5 px-1 flex-col text-xs'>
+          <NumberInput
+            id='time-sig-top'
+            className='text-shadow-[inherit]'
+            min={1}
+            max={100}
+            value={timeSignature[0]}
+            onChange={(value) => onTimeSignatureChange([value, timeSignature[1]])}
+          />
+          <hr className='h-[1px] w-full' />
+          <NumberInput
+            id='time-sig-bottom'
+            className='text-shadow-[inherit]'
+            min={1}
+            max={MAX}
+            value={timeSignature[1]}
+            onChange={(value) => onTimeSignatureChange([timeSignature[0], value])}
+          />
         </div>
 
-        <div className='flex flex-1 items-stretch gap-2'>
-          <div className='display flex items-center py-0.5 px-1.5 flex-col text-xs'>
-            <NumberInput
-              id='time-sig-top'
-              className='text-shadow-[inherit]'
-              min={1}
-              max={100}
-              value={timeSignature[0]}
-              onChange={(value) => onTimeSignatureChange([value, timeSignature[1]])}
-            />
-            <hr className='h-[1px] w-full' />
-            <NumberInput
-              id='time-sig-bottom'
-              className='text-shadow-[inherit]'
-              min={1}
-              max={MAX}
-              value={timeSignature[1]}
-              onChange={(value) => onTimeSignatureChange([timeSignature[0], value])}
-            />
-          </div>
-
-          <div className='display flex items-center py-0.5 px-1.5'>
-            <NumberInput
-              id='bpm'
-              className='text-base text-shadow-[inherit]'
-              min={1}
-              max={MAX}
-              value={bpm}
-              onChange={onBPMChange}
-            />
-            <label htmlFor='bpm' className='label text-zinc-600 text-shadow-none'>
-              BPM
-            </label>
-          </div>
-
-          <Button
-            keybinds={Object.keys(KEYBINDS.TOGGLE_METRONOME.keys)}
-            onClick={onToggle}
-            isActive={isPlaying}
-            className='w-12 stop'
-          >
-            {isPlaying ? <StopIcon height='1rem' /> : <PlayIcon height='1rem' />}
-          </Button>
+        <div className='display flex items-center py-0.5 px-1.5'>
+          <NumberInput
+            id='bpm'
+            className='text-base text-shadow-[inherit]'
+            min={1}
+            max={MAX}
+            value={bpm}
+            onChange={onBPMChange}
+          />
+          <label htmlFor='bpm' className='label text-zinc-600 text-shadow-none'>
+            BPM
+          </label>
         </div>
+
+        <Button
+          keybinds={Object.keys(KEYBINDS.TOGGLE_METRONOME.keys)}
+          onClick={onToggle}
+          isActive={isPlaying}
+          className='w-12 stop'
+        >
+          {isPlaying ? <StopIcon height='1rem' /> : <PlayIcon height='1rem' />}
+        </Button>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ const ADSRPanel = ({ sustain, onSustainDown, onSustainRelease, adsr, setADSR, al
 
   return (
     <div className='module flex flex-col gap-2 p-2'>
-      <div className='flex items-center justify-between gap-4'>
+      <div className='flex items-center justify-between gap-2'>
         <span className='label'>ADSR</span>
         <PillButton
           text='Sustain'

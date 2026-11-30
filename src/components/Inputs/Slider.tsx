@@ -49,7 +49,7 @@ const Slider = ({ label, value, min, max, onChange, className = '', ...props }: 
 
       <NumberInput
         id={props.id + 'Display'}
-        className='display flex items-center justify-center min-w-min py-0.5 px-1'
+        className='display flex items-center justify-center p-0.5'
         value={localValue}
         min={min}
         max={max}
