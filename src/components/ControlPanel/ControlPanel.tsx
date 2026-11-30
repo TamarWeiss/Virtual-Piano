@@ -27,8 +27,8 @@ type props = {
 };
 
 const waveforms = [
-  { type: 'triangle', icon: TriangleIcon, alt: TriangleAltIcon },
   { type: 'sine', icon: SineIcon, alt: SineAltIcon },
+  { type: 'triangle', icon: TriangleIcon, alt: TriangleAltIcon },
   { type: 'sawtooth', icon: SawtoothIcon, alt: SawtoothAltIcon },
   { type: 'square', icon: SquareIcon, alt: SquareAltIcon },
 ];
@@ -49,7 +49,7 @@ const ControlPanel = ({ baseOctave, shiftOctave, config, setConfig, onSustainRel
   useKeybinds({ [Object.keys(KEYBINDS.TOGGLE_ICON.keys)[0]]: { onKeyDown: () => setAlt((alt) => !alt) } });
 
   return (
-    <div className='flex items-center justify-between py-2 gap-2'>
+    <div className='flex items-center justify-between py-2 gap-1'>
       <OctaveModule baseOctave={baseOctave} shiftOctave={shiftOctave} />
       <ADSRPanel
         sustain={config.sustain}
