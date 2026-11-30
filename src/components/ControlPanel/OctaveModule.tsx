@@ -10,7 +10,7 @@ type props = {
 const OctaveModule = ({ baseOctave, shiftOctave }: props) => (
   <div className='module octave-module grid text-2xl min-h-min'>
     <Button
-      className='aspect-square border-r-0 rounded-l-lg rounded-r-none'
+      className='border-r-0 rounded-l-lg rounded-r-none min-w-12'
       onClick={() => shiftOctave(-1)}
       keybinds={Object.keys(KEYBINDS.OCTAVE.keys).slice(0, 1)}
     >
@@ -27,7 +27,7 @@ const OctaveModule = ({ baseOctave, shiftOctave }: props) => (
     />
 
     <Button
-      className='aspect-square border-l-0 rounded-r-lg rounded-l-none'
+      className='border-l-0 rounded-r-lg rounded-l-none min-w-12'
       onClick={() => shiftOctave(1)}
       keybinds={Object.keys(KEYBINDS.OCTAVE.keys).slice(1, 2)}
     >

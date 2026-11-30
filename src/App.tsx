@@ -39,7 +39,7 @@ const App = () => {
   useKeybinds({ [Object.keys(KEYBINDS.TOGGLE_DARK_MODE.keys)[0]]: { onKeyDown: () => setDarkMode((prev) => !prev) } });
 
   return (
-    <div className={`flex flex-col gap-4 py-4 px-12 app${darkMode ? ' dark' : ''}`}>
+    <div className={`flex flex-col gap-2 pt-2 pb-8 px-8 app${darkMode ? ' dark' : ''}`}>
       <div className='flex justify-between items-center'>
         <DarkModeSwitch
           id='darkmode'
