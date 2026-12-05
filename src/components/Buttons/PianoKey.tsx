@@ -41,8 +41,12 @@ const PianoKey = ({
 
     const keyEl = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLButtonElement>('[data-note]');
     if (!keyEl) {
-      isPointerDownRef.current = false;
+      handlePointerUp();
     }
+  };
+
+  const handlePointerUp = () => {
+    isPointerDownRef.current = false;
 
     if (activeNoteRef.current !== null) {
       const prev = activeNoteRef.current;
@@ -64,14 +68,8 @@ const PianoKey = ({
         switchToNote(note);
       }}
       onPointerLeave={handlePointerLeave}
-      onPointerUp={() => {
-        isPointerDownRef.current = false;
-        if (activeNoteRef.current !== null) {
-          const prev = activeNoteRef.current;
-          activeNoteRef.current = null;
-          onNoteEnd(prev);
-        }
-      }}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
     >
       <span className='text-sm capitalize font-semibold opacity-50'>{keybind}</span>
       {name}
