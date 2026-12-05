@@ -23,7 +23,27 @@ const PianoKey = ({
   isPointerDownRef,
   activeNoteRef,
 }: props) => {
-  const stopCurrentNote = () => {
+  const switchToNote = (nextNote: number) => {
+    if (activeNoteRef.current === nextNote) return;
+
+    if (activeNoteRef.current !== null) {
+      const prev = activeNoteRef.current;
+      activeNoteRef.current = null;
+      onNoteEnd(prev);
+    }
+
+    activeNoteRef.current = nextNote;
+    onNoteStart(nextNote);
+  };
+
+  const handlePointerLeave: React.PointerEventHandler<HTMLButtonElement> = (e) => {
+    if (!isPointerDownRef.current) return;
+
+    const keyEl = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLButtonElement>('[data-note]');
+    if (!keyEl) {
+      isPointerDownRef.current = false;
+    }
+
     if (activeNoteRef.current !== null) {
       const prev = activeNoteRef.current;
       activeNoteRef.current = null;
@@ -31,54 +51,26 @@ const PianoKey = ({
     }
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>, pressedNote: number = note) => {
-    if (!isPointerDownRef.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    stopCurrentNote();
-    activeNoteRef.current = pressedNote;
-    onNoteStart(pressedNote);
-  };
-
-  const handlePointerMove: React.PointerEventHandler<HTMLButtonElement> = (e) => {
-    if (!isPointerDownRef.current) return;
-
-    // If a mouse button was released outside the window without firing pointerup
-    if (e.pointerType === 'mouse' && e.buttons === 0) {
-      handleRelease(e);
-      return;
-    }
-
-    const keyEl = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLButtonElement>('[data-note]');
-    const hoveredNote = keyEl ? Number(keyEl.dataset.note) : undefined;
-
-    if (hoveredNote == undefined || hoveredNote === activeNoteRef.current) return;
-
-    handlePointerDown(e, hoveredNote);
-  };
-
-  const handleRelease: React.PointerEventHandler<HTMLButtonElement> = (e) => {
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    isPointerDownRef.current = false;
-    stopCurrentNote();
-  };
-
   return (
     <button
       data-note={note}
       className={`flex flex-col justify-end font-bold pb-4 ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
-      onPointerDown={(e) => {
+      onPointerDown={() => {
         isPointerDownRef.current = true;
-        handlePointerDown(e);
+        switchToNote(note);
       }}
-      onPointerEnter={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handleRelease}
-      onPointerCancel={handleRelease}
-      onLostPointerCapture={() => {
+      onPointerEnter={() => {
+        if (!isPointerDownRef.current) return;
+        switchToNote(note);
+      }}
+      onPointerLeave={handlePointerLeave}
+      onPointerUp={() => {
         isPointerDownRef.current = false;
-        stopCurrentNote();
+        if (activeNoteRef.current !== null) {
+          const prev = activeNoteRef.current;
+          activeNoteRef.current = null;
+          onNoteEnd(prev);
+        }
       }}
     >
       <span className='text-sm capitalize font-semibold opacity-50'>{keybind}</span>
