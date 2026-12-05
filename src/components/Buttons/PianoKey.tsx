@@ -8,19 +8,19 @@ type props = {
   isActive: boolean;
   onNoteStart: (note: number) => void;
   onNoteEnd: (note: number) => void;
-  isPointerDownRef: RefObject<boolean>;
+  isPointerDown: RefObject<boolean>;
 };
 
-const PianoKey = ({ note, name, keybind, isBlack, isActive, onNoteStart, onNoteEnd, isPointerDownRef }: props) => (
+const PianoKey = ({ note, name, keybind, isBlack, isActive, onNoteStart, onNoteEnd, isPointerDown }: props) => (
   <button
     className={`flex flex-col justify-end font-bold pb-4 ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
     onPointerDown={() => onNoteStart(note)}
     onPointerEnter={() => {
-      if (!isPointerDownRef.current) return;
+      if (!isPointerDown.current) return;
       onNoteStart(note);
     }}
     onPointerLeave={() => {
-      if (!isPointerDownRef.current) return;
+      if (!isPointerDown.current) return;
       onNoteEnd(note);
     }}
     onPointerUp={() => onNoteEnd(note)}
