@@ -13,8 +13,7 @@ type props = {
 
 const PianoKey = ({ note, name, keybind, isBlack, isActive, onNoteStart, onNoteEnd, isPointerDownRef }: props) => (
   <button
-    data-note={note}
-    className={`flex flex-col justify-end font-bold pb-4 select-none ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
+    className={`flex flex-col justify-end font-bold pb-4 ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
     onPointerDown={() => onNoteStart(note)}
     onPointerEnter={() => {
       if (!isPointerDownRef.current) return;
