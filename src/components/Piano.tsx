@@ -17,6 +17,7 @@ const Piano = () => {
   const synth = useSynth({ waveform: 'square', adsr: ADSR_DEFAULTS, reverb: { active: false, ...REVERB_DEFAULTS } });
   const disabled = useContext(PauseContext);
   const prevDisabledRef = useRef(false);
+  const activeNoteRef = useRef<number | null>(null);
   const isPointerDown = usePointer();
 
   useEffect(() => {
@@ -91,6 +92,7 @@ const Piano = () => {
             isActive={synth.activeKeys.has(note)}
             onNoteStart={synth.playNote}
             onNoteEnd={synth.stopNote}
+            activeNoteRef={activeNoteRef}
             isPointerDown={isPointerDown}
           />
         ))}
