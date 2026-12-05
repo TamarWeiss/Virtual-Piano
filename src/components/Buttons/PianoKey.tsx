@@ -23,8 +23,8 @@ const PianoKey = ({
   isPointerDownRef,
   activeNoteRef,
 }: props) => {
-  const switchToNote = (nextNote: number) => {
-    if (activeNoteRef.current === nextNote) return;
+  const switchNote = (note: number) => {
+    if (activeNoteRef.current === note) return;
 
     if (activeNoteRef.current !== null) {
       const prev = activeNoteRef.current;
@@ -32,22 +32,12 @@ const PianoKey = ({
       onNoteEnd(prev);
     }
 
-    activeNoteRef.current = nextNote;
-    onNoteStart(nextNote);
-  };
-
-  const handlePointerLeave: React.PointerEventHandler<HTMLButtonElement> = (e) => {
-    if (!isPointerDownRef.current) return;
-
-    const keyEl = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLButtonElement>('[data-note]');
-    if (!keyEl) {
-      handlePointerUp();
-    }
+    activeNoteRef.current = note;
+    onNoteStart(note);
   };
 
   const handlePointerUp = () => {
-    isPointerDownRef.current = false;
-
+    if (!isPointerDownRef.current) return;
     if (activeNoteRef.current !== null) {
       const prev = activeNoteRef.current;
       activeNoteRef.current = null;
@@ -60,14 +50,13 @@ const PianoKey = ({
       data-note={note}
       className={`flex flex-col justify-end font-bold pb-4 ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
       onPointerDown={() => {
-        isPointerDownRef.current = true;
-        switchToNote(note);
+        switchNote(note);
       }}
       onPointerEnter={() => {
         if (!isPointerDownRef.current) return;
-        switchToNote(note);
+        switchNote(note);
       }}
-      onPointerLeave={handlePointerLeave}
+      onPointerLeave={handlePointerUp}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
     >

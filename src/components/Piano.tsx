@@ -6,6 +6,7 @@ import PianoKey from './Buttons/PianoKey';
 import ControlPanel from './ControlPanel/ControlPanel';
 import { useKeybinds } from '../hooks/useKeybinds';
 import { PauseContext } from '../contexts/PauseContext';
+import { usePointer } from '../hooks/usePointer';
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const BLACK_KEY_MASK = 0x54a;
@@ -17,7 +18,7 @@ const Piano = () => {
   const disabled = useContext(PauseContext);
   const prevDisabledRef = useRef(false);
   const activeNoteRef = useRef<number | null>(null);
-  const isPointerDownRef = useRef<boolean>(false);
+  const isPointerDownRef = usePointer();
 
   useEffect(() => {
     if (disabled && !prevDisabledRef.current) {
