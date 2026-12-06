@@ -27,7 +27,7 @@ export const createReverbBuffer = (duration: number, decay: number): AudioBuffer
 };
 
 export const getConvolver = (duration: number, decay: number): ConvolverNode => {
-  if (!convolver || duration != convolver.duration || decay != convolver.decay) {
+  if (!convolver || duration !== convolver.duration || decay !== convolver.decay) {
     const ctx = getAudioContext();
     convolver = { duration, decay, node: convolver?.node ?? ctx.createConvolver() };
     convolver.node.buffer = createReverbBuffer(duration, decay);

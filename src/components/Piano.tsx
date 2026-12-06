@@ -25,7 +25,7 @@ const Piano = () => {
       synth.stopAll();
       synth.setConfig((prev) => ({ ...prev, sustain: false }));
     }
-    if (disabled != prevDisabledRef.current) prevDisabledRef.current = disabled;
+    if (disabled !== prevDisabledRef.current) prevDisabledRef.current = disabled;
   }, [disabled, synth]);
 
   const shiftOctave = (delta: number) => {

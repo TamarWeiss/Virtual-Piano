@@ -16,13 +16,13 @@ const WaveformButton = ({ id, Icon, value, currentValue, onChange, keybinds = []
   return (
     <label
       htmlFor={id}
-      className={`transition-colors min-w-min relative flex-col gap-1 p-1 btn${value == currentValue ? ' active' : ''}`}
+      className={`transition-colors min-w-min relative flex-col gap-1 p-1 btn${value === currentValue ? ' active' : ''}`}
     >
       <input
         id={id}
         type='radio'
         value={value}
-        checked={value == currentValue}
+        checked={value === currentValue}
         onChange={(e) => onChange(e.target.value as OscillatorType)}
         className='absolute size-full z-1 appearance-none cursor-pointer'
         {...props}

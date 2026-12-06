@@ -59,7 +59,7 @@ export const useSynth = ({ rampType = 'linear', waveform, adsr, reverb }: Props)
 
     gain.gain.setValueAtTime(startValue, time);
 
-    if (rampType == 'exponential') {
+    if (rampType === 'exponential') {
       gain.gain.exponentialRampToValueAtTime(Math.max(adsr.volume, 0.0001), time + adsr.attack);
       gain.gain.exponentialRampToValueAtTime(Math.max(sustainGain, 0.0001), time + adsr.attack + adsr.decay);
     } else {

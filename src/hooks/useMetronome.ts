@@ -62,7 +62,7 @@ export const useMetronome = (bpm: number, timeSignature: TimeSignature) => {
       //check if any notes need to be play in the following 100ms.
       // while loop is a safety net for browser lag. on normal conditions it doesn't run more than once.
       while (nextNoteTime < ctx.currentTime + MIN_INTERVAL) {
-        const isAccent = config.current.beatCount == 0;
+        const isAccent = config.current.beatCount === 0;
         const duration = (60.0 / config.current.bpm) * (4 / noteType);
 
         flash(nextNoteTime, duration / 2, isAccent, ctx);
