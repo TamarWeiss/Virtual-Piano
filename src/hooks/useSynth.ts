@@ -10,8 +10,9 @@ export type ADSR = {
   release: number; // release - Time to fade to 0 on note stop
 };
 
-type AudioNode = { osc: OscillatorNode; gain: GainNode };
+type AudioNode = { osc: OscillatorNode; gain: GainNode; sources: Set<NoteSource> };
 type RampType = 'linear' | 'exponential';
+export type NoteSource = 'keyboard' | 'mouse' | 'touch' | 'pen' | 'sustain' | 'auto';
 export type ReverbOptions = { active: boolean; volume: number; duration: number; decay: number };
 export type Config = { waveform: OscillatorType; sustain: boolean; adsr: ADSR; reverb: ReverbOptions };
 
@@ -23,7 +24,7 @@ type Props = {
 };
 
 export const useSynth = ({ rampType = 'linear', waveform, adsr, reverb }: Props) => {
-  const activeAudioNodes = useRef<Map<number, AudioNode & { isHeld: boolean }>>(new Map());
+  const activeAudioNodes = useRef<Map<number, AudioNode>>(new Map());
   const [activeKeys, setActiveKeys] = useState<Set<number>>(new Set());
   const [config, setConfig] = useState<Config>({
     waveform,
@@ -87,56 +88,53 @@ export const useSynth = ({ rampType = 'linear', waveform, adsr, reverb }: Props)
       if (reverb && reverbGain) setTimeout(() => reverbGain.disconnect(), (reverb.duration + e) * 1000);
     };
 
-    return { osc, gain };
+    return { osc, gain, sources: new Set() };
   };
 
-  const playNote = (note: number, time?: number) => {
-    if (!activeKeys.has(note)) setActiveKeys((prev) => new Set(prev).add(note));
+  const playNote = (note: number, source: NoteSource, time?: number) => {
+    setActiveKeys((prev) => (prev.has(note) ? prev : new Set(prev).add(note)));
     const node = activeAudioNodes.current.get(note) ?? play(440 * Math.pow(2, (note - 69) / 12), time);
-    activeAudioNodes.current.set(note, { ...node, isHeld: true });
+    node.sources.add(source);
+    activeAudioNodes.current.set(note, node);
   };
 
-  const stopNote = (note: number, isSustain?: boolean, time?: number) => {
+  const stopNote = (note: number, source: NoteSource | 'all', time?: number) => {
     time = time ?? getAudioContext().currentTime;
-    const sustain = isSustain ?? config.sustain;
-
-    if (!sustain && activeKeys.has(note)) {
-      setActiveKeys((prev) => {
-        const next = new Set(prev);
-        next.delete(note);
-        return next;
-      });
-    }
 
     const node = activeAudioNodes.current.get(note);
     if (!node) return;
 
-    if (sustain) node.isHeld = false;
-    else {
-      activeAudioNodes.current.delete(note);
-      const { osc, gain } = node;
-      const stopTime = time + config.adsr.release;
+    if (config.sustain) node.sources.add('sustain');
+    if (source === 'all') node.sources.clear();
+    else node.sources.delete(source);
+    if (node.sources.size) return;
 
-      gain.gain.setValueAtTime(gain.gain.value, time);
-      gain.gain.linearRampToValueAtTime(0, stopTime);
-      osc.stop(stopTime);
-    }
+    setActiveKeys((prev) => {
+      if (!prev.has(note)) return prev;
+      const next = new Set(prev);
+      next.delete(note);
+      return next;
+    });
+
+    activeAudioNodes.current.delete(note);
+    const { osc, gain } = node;
+    const stopTime = time + config.adsr.release;
+
+    gain.gain.setValueAtTime(gain.gain.value, time);
+    gain.gain.linearRampToValueAtTime(0, stopTime);
+    osc.stop(stopTime);
   };
 
   const stopSustained = () => {
-    activeAudioNodes.current.forEach((node, note) => {
-      if (!node.isHeld) stopNote(note, false);
-    });
+    [...activeAudioNodes.current.keys()].forEach((note) => stopNote(note, 'sustain'));
   };
 
   const sustainAll = () => {
-    activeAudioNodes.current.forEach((node) => {
-      node.isHeld = false;
-    });
+    activeAudioNodes.current.forEach((node) => node.sources.add('sustain'));
   };
 
   const stopAll = () => {
-    [...activeAudioNodes.current.keys()].forEach((note) => stopNote(note, false));
+    [...activeAudioNodes.current.keys()].forEach((note) => stopNote(note, 'all'));
   };
 
   useEffect(() => {

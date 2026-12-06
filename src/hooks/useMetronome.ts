@@ -36,8 +36,8 @@ export const useMetronome = (bpm: number, timeSignature: TimeSignature) => {
   };
 
   const playClick = (note: number, time: number) => {
-    playNote(note, time);
-    stopNote(note, false, time + e);
+    playNote(note, 'auto', time);
+    stopNote(note, 'auto', time + e);
   };
 
   const flash = (scheduledAudioTime: number, duration: number, isAccent: boolean, ctx: AudioContext) => {

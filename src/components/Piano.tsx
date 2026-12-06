@@ -64,10 +64,8 @@ const Piano = () => {
       keys.map(({ note, keybind }) => [
         keybind,
         {
-          onKeyDown: () => synth.playNote(note),
-          onKeyUp: () => {
-            if (activeNoteRef.current !== note) synth.stopNote(note);
-          },
+          onKeyDown: () => synth.playNote(note, 'keyboard'),
+          onKeyUp: () => synth.stopNote(note, 'keyboard'),
         },
       ]),
     ),

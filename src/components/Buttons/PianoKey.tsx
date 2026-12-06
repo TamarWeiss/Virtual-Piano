@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import type { NoteSource } from '../../hooks/useSynth';
 
 type props = {
   note: number;
@@ -6,8 +7,8 @@ type props = {
   keybind: string;
   isBlack: boolean;
   isActive: boolean;
-  onNoteStart: (note: number) => void;
-  onNoteEnd: (note: number) => void;
+  onNoteStart: (note: number, source: NoteSource) => void;
+  onNoteEnd: (note: number, source: NoteSource) => void;
   activeNoteRef: RefObject<number | null>;
   isPointerDown: RefObject<boolean>;
 };
@@ -26,14 +27,13 @@ const PianoKey = ({
   <button
     data-note={note}
     className={`flex flex-col justify-end font-bold pb-4 touch-none ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
-    onPointerDown={() => {
-      activeNoteRef.current = note;
-      onNoteStart(note);
+    onPointerDown={(e) => {
+      if (e.pointerType == 'touch') activeNoteRef.current = note;
+      onNoteStart(note, e.pointerType);
     }}
-    onPointerEnter={() => {
+    onPointerEnter={(e) => {
       if (!isPointerDown.current) return;
-      activeNoteRef.current = note;
-      onNoteStart(note);
+      onNoteStart(note, e.pointerType);
     }}
     onPointerMove={(e) => {
       if (!isPointerDown.current || e.pointerType !== 'touch') return;
@@ -42,27 +42,35 @@ const PianoKey = ({
       const hoveredNote = Number(keyEl?.dataset.note);
 
       if (!hoveredNote && activeNoteRef.current) {
-        onNoteEnd(activeNoteRef.current);
+        onNoteEnd(activeNoteRef.current, e.pointerType);
         activeNoteRef.current = null;
       }
 
       if (hoveredNote && hoveredNote !== activeNoteRef.current) {
-        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current);
+        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current, e.pointerType);
         activeNoteRef.current = hoveredNote;
-        onNoteStart(hoveredNote);
+        onNoteStart(hoveredNote, e.pointerType);
       }
     }}
-    onPointerLeave={() => {
+    onPointerLeave={(e) => {
       if (!isPointerDown.current) return;
-      onNoteEnd(note);
+      onNoteEnd(note, e.pointerType);
     }}
     onPointerUp={(e) => {
-      onNoteEnd(e.pointerType === 'touch' && activeNoteRef.current ? activeNoteRef.current : note);
-      activeNoteRef.current = null;
+      if (e.pointerType === 'touch') {
+        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current, e.pointerType);
+        activeNoteRef.current = null;
+      } else {
+        onNoteEnd(note, e.pointerType);
+      }
     }}
     onPointerCancel={(e) => {
-      onNoteEnd(e.pointerType === 'touch' && activeNoteRef.current ? activeNoteRef.current : note);
-      activeNoteRef.current = null;
+      if (e.pointerType === 'touch') {
+        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current, 'touch');
+        activeNoteRef.current = null;
+      } else {
+        onNoteEnd(note, e.pointerType);
+      }
     }}
   >
     <span className='text-sm capitalize font-semibold opacity-50'>{keybind}</span>
