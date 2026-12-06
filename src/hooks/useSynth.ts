@@ -91,22 +91,22 @@ export const useSynth = ({ rampType = 'linear', waveform, adsr, reverb }: Props)
     return { osc, gain, sources: new Set() };
   };
 
-  const playNote = (note: number, source: NoteSource, time?: number) => {
+  const playNote = (note: number, sources: Iterable<NoteSource>, time?: number) => {
     setActiveKeys((prev) => (prev.has(note) ? prev : new Set(prev).add(note)));
     const node = activeAudioNodes.current.get(note) ?? play(440 * Math.pow(2, (note - 69) / 12), time);
-    node.sources.add(source);
+    for (const source of sources) node.sources.add(source);
     activeAudioNodes.current.set(note, node);
   };
 
-  const stopNote = (note: number, source: NoteSource | 'all', time?: number) => {
+  const stopNote = (note: number, sources: Iterable<NoteSource> | 'all', time?: number) => {
     time = time ?? getAudioContext().currentTime;
 
     const node = activeAudioNodes.current.get(note);
     if (!node) return;
 
     if (config.sustain) node.sources.add('sustain');
-    if (source === 'all') node.sources.clear();
-    else node.sources.delete(source);
+    if (sources === 'all') node.sources.clear();
+    else for (const source of sources) node.sources.delete(source);
     if (node.sources.size) return;
 
     setActiveKeys((prev) => {
@@ -126,7 +126,7 @@ export const useSynth = ({ rampType = 'linear', waveform, adsr, reverb }: Props)
   };
 
   const stopSustained = () => {
-    [...activeAudioNodes.current.keys()].forEach((note) => stopNote(note, 'sustain'));
+    [...activeAudioNodes.current.keys()].forEach((note) => stopNote(note, ['sustain']));
   };
 
   const sustainAll = () => {

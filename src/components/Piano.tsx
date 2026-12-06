@@ -31,7 +31,7 @@ const Piano = () => {
   const shiftOctave = (delta: number) => {
     setBaseOctave((prev) => clamp(prev + delta, MIN_OCTAVE, MAX_OCTAVE));
     if (synth.config.sustain) synth.sustainAll();
-    else synth.stopAll();
+    else synth.activeKeys.forEach((note) => synth.stopNote(note, ['keyboard']));
   };
 
   const onSustainRelease = () => {
@@ -64,8 +64,8 @@ const Piano = () => {
       keys.map(({ note, keybind }) => [
         keybind,
         {
-          onKeyDown: () => synth.playNote(note, 'keyboard'),
-          onKeyUp: () => synth.stopNote(note, 'keyboard'),
+          onKeyDown: () => synth.playNote(note, ['keyboard']),
+          onKeyUp: () => synth.stopNote(note, ['keyboard']),
         },
       ]),
     ),
@@ -85,9 +85,9 @@ const Piano = () => {
       />
 
       <div className='flex grow'>
-        {keys.map(({ note, name, isBlack, text }) => (
+        {keys.map(({ note, name, isBlack, text }, i) => (
           <PianoKey
-            key={note}
+            key={i}
             note={note}
             name={name}
             keybind={text}
