@@ -63,7 +63,12 @@ const Piano = () => {
     Object.fromEntries(
       keys.map(({ note, keybind }) => [
         keybind,
-        { onKeyDown: () => synth.playNote(note), onKeyUp: () => synth.stopNote(note) },
+        {
+          onKeyDown: () => synth.playNote(note),
+          onKeyUp: () => {
+            if (activeNoteRef.current !== note) synth.stopNote(note);
+          },
+        },
       ]),
     ),
   );

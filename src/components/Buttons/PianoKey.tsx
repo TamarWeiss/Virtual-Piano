@@ -26,12 +26,13 @@ const PianoKey = ({
   <button
     data-note={note}
     className={`flex flex-col justify-end font-bold pb-4 touch-none ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
-    onPointerDown={(e) => {
+    onPointerDown={() => {
+      activeNoteRef.current = note;
       onNoteStart(note);
-      if (e.pointerType === 'touch') activeNoteRef.current = note;
     }}
     onPointerEnter={() => {
       if (!isPointerDown.current) return;
+      activeNoteRef.current = note;
       onNoteStart(note);
     }}
     onPointerMove={(e) => {
@@ -56,20 +57,12 @@ const PianoKey = ({
       onNoteEnd(note);
     }}
     onPointerUp={(e) => {
-      if (e.pointerType === 'touch' && activeNoteRef.current) {
-        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current);
-        activeNoteRef.current = null;
-      } else {
-        onNoteEnd(note);
-      }
+      onNoteEnd(e.pointerType === 'touch' && activeNoteRef.current ? activeNoteRef.current : note);
+      activeNoteRef.current = null;
     }}
     onPointerCancel={(e) => {
-      if (e.pointerType === 'touch') {
-        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current);
-        activeNoteRef.current = null;
-      } else {
-        onNoteEnd(note);
-      }
+      onNoteEnd(e.pointerType === 'touch' && activeNoteRef.current ? activeNoteRef.current : note);
+      activeNoteRef.current = null;
     }}
   >
     <span className='text-sm capitalize font-semibold opacity-50'>{keybind}</span>
