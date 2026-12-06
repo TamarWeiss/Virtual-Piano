@@ -12,7 +12,7 @@ export type ADSR = {
 
 type AudioNode = { osc: OscillatorNode; gain: GainNode; sources: Set<NoteSource> };
 type RampType = 'linear' | 'exponential';
-export type NoteSource = 'keyboard' | 'mouse' | 'touch' | 'pen' | 'sustain' | 'auto';
+export type NoteSource = React.PointerEvent['pointerType'] | 'keyboard' | 'sustain' | 'auto';
 export type ReverbOptions = { active: boolean; volume: number; duration: number; decay: number };
 export type Config = { waveform: OscillatorType; sustain: boolean; adsr: ADSR; reverb: ReverbOptions };
 
@@ -130,7 +130,7 @@ export const useSynth = ({ rampType = 'linear', waveform, adsr, reverb }: Props)
   };
 
   const sustainAll = () => {
-    activeAudioNodes.current.forEach((node) => (node.sources = new Set(['sustain'])));
+    activeAudioNodes.current.forEach((node) => node.sources.add('sustain'));
   };
 
   const stopAll = () => {
