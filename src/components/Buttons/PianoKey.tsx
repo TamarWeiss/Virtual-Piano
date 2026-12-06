@@ -28,8 +28,8 @@ const PianoKey = ({
     data-note={note}
     className={`flex flex-col justify-end font-bold pb-4 touch-none ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
     onPointerDown={(e) => {
-      if (e.pointerType == 'touch') activeNoteRef.current = note;
       onNoteStart(note, e.pointerType);
+      if (e.pointerType == 'touch') activeNoteRef.current = note;
     }}
     onPointerEnter={(e) => {
       if (!isPointerDown.current) return;
@@ -66,7 +66,7 @@ const PianoKey = ({
     }}
     onPointerCancel={(e) => {
       if (e.pointerType === 'touch') {
-        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current, 'touch');
+        if (activeNoteRef.current) onNoteEnd(activeNoteRef.current, e.pointerType);
         activeNoteRef.current = null;
       } else {
         onNoteEnd(note, e.pointerType);
