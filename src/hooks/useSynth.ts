@@ -130,7 +130,7 @@ export const useSynth = ({ rampType = 'linear', waveform, adsr, reverb }: Props)
   };
 
   const sustainAll = () => {
-    activeAudioNodes.current.forEach((node) => node.sources.add('sustain'));
+    activeAudioNodes.current.forEach((node) => (node.sources = new Set(['sustain'])));
   };
 
   const stopAll = () => {
