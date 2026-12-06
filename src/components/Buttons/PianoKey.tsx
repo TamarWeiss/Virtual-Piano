@@ -1,5 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { NoteSource } from '../../hooks/useSynth';
+import { useKeybinds } from '../../hooks/useKeybinds';
+import { KEYBINDS } from '../../constants/pianoConfig';
 
 type props = {
   note: number;
@@ -27,38 +29,37 @@ const PianoKey = ({ note, name, keybind, isBlack, isActive, onNoteStart, onNoteE
     prevNote.current = note;
   }, [note, onNoteEnd, onNoteStart]);
 
+  const playNote = (source: NoteSource) => {
+    onNoteStart(note, [source]);
+    sources.current.add(source);
+  };
+
+  const stopNote = (source: NoteSource) => {
+    onNoteEnd(note, [source]);
+    sources.current.delete(source);
+  };
+
+  useKeybinds({ [keybind]: { onKeyDown: () => playNote('keyboard'), onKeyUp: () => stopNote('keyboard') } });
+
   return (
     <button
       className={`flex flex-col justify-end font-bold pb-4 touch-none ${isBlack ? 'black' : 'white'}${isActive ? ' active' : ''}`}
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
-        onNoteStart(note, [e.pointerType]);
         //disables touch's implicit pointer capture
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-        sources.current.add(e.pointerType);
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+        playNote(e.pointerType);
       }}
       onPointerEnter={(e) => {
-        if (!isPointerDown.current) return;
-        onNoteStart(note, [e.pointerType]);
-        sources.current.add(e.pointerType);
+        if (isPointerDown.current) playNote(e.pointerType);
       }}
       onPointerLeave={(e) => {
-        if (!isPointerDown.current) return;
-        onNoteEnd(note, [e.pointerType]);
-        sources.current.delete(e.pointerType);
+        if (isPointerDown.current) stopNote(e.pointerType);
       }}
-      onPointerUp={(e) => {
-        onNoteEnd(note, [e.pointerType]);
-        sources.current.delete(e.pointerType);
-      }}
-      onPointerCancel={(e) => {
-        onNoteEnd(note, [e.pointerType]);
-        sources.current.delete(e.pointerType);
-      }}
+      onPointerUp={(e) => stopNote(e.pointerType)}
+      onPointerCancel={(e) => stopNote(e.pointerType)}
     >
-      <span className='text-sm capitalize font-semibold opacity-50'>{keybind}</span>
+      <span className='text-sm capitalize font-semibold opacity-50'>{KEYBINDS.Piano.keys[keybind]}</span>
       {name}
     </button>
   );
